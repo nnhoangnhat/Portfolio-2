@@ -4,7 +4,57 @@
  * 2. Đốm sáng xanh sage thay thế con trỏ chuột mặc định (trên desktop).
  * 3. Tự động căn tỷ lệ chiều dài 3 dòng tiêu đề góc trên bên trái.
  * 4. Tối ưu tải ảnh theo hàng đợi và khung hình dọc cho điện thoại.
+ * 5. Song ngữ: mặc định tiếng Anh, cho phép chuyển sang tiếng Việt (ghi nhớ lựa chọn).
  */
+
+/* ==================== SONG NGỮ EN / VI ==================== */
+const I18N = {
+  en: {
+    description: 'Interactive portfolio of Nguyễn Ngô Hoàng Nhật — Multimedia Designer & Creative Team Leader.',
+    canvasLabel: 'Interactive 3D character that follows your cursor',
+    loader: (p) => `Preparing animation... ${p}%`,
+    bubbleSide1: "She's so pretty ❤️",
+    bubbleSide2: "This one's pretty too 🤤",
+    bubbleCenter: 'Oops! Sorry, I was so focused on my work 😂',
+    touchLabel: 'Try the interaction on your phone',
+    touchLeft: '← Look left',
+    touchCenter: '👋 Say hi',
+    touchRight: 'Look right →',
+    ctaPortfolio: 'Explore Portfolio ↗',
+  },
+  vi: {
+    description: 'Portfolio tương tác của Nguyễn Ngô Hoàng Nhật — Multimedia Designer & Creative Team Leader.',
+    canvasLabel: 'Nhân vật 3D tương tác theo con trỏ chuột',
+    loader: (p) => `Đang chuẩn bị hoạt ảnh... ${p}%`,
+    bubbleSide1: 'Cô này xinh quá ❤️',
+    bubbleSide2: 'Cô này cũng xinh nữa 🤤',
+    bubbleCenter: 'Ui! Xin lỗi nhé, nãy giờ mình tập trung làm quá 😂',
+    touchLabel: 'Thử tương tác trên điện thoại',
+    touchLeft: '← Nhìn trái',
+    touchCenter: '👋 Chào bạn',
+    touchRight: 'Nhìn phải →',
+    ctaPortfolio: 'Khám phá Portfolio ↗',
+  },
+};
+
+const LANG_KEY = 'nn-portfolio-lang';
+
+function readSavedLang() {
+  const fromUrl = new URLSearchParams(window.location.search).get('lang');
+  if (fromUrl && I18N[fromUrl]) return fromUrl;
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved && I18N[saved]) return saved;
+  } catch (e) { /* localStorage có thể bị chặn */ }
+  return 'en';
+}
+
+let currentLang = readSavedLang();
+let loadPercent = 0;
+
+function t(key) {
+  return (I18N[currentLang] || I18N.en)[key];
+}
 
 const CLIPS = {
   idle: { folder: 'frames/idle', count: 74, loopStart: 0, loopEnd: 73, loopFps: 14 },
@@ -30,6 +80,7 @@ const bubbles = {
 };
 
 const touchButtons = document.querySelectorAll('.touch-btn');
+const langButtons = document.querySelectorAll('.lang-btn');
 const ctaElements = document.querySelectorAll('a, button');
 
 const framesStore = {
@@ -48,6 +99,41 @@ let currentFrame = 0;
 let loopDirection = 1;
 let hasReachedLoop = false;
 let lastTime = performance.now();
+
+function applyLanguage(lang) {
+  if (!I18N[lang]) lang = 'en';
+  currentLang = lang;
+  document.documentElement.lang = lang;
+
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute('content', t('description'));
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+    el.setAttribute('aria-label', t(el.dataset.i18nAria));
+  });
+
+  if (loaderText) loaderText.textContent = t('loader')(loadPercent);
+
+  // Bong bóng hai bên: giữ đúng câu 1 / câu 2 đang hiển thị
+  const sideText = sideStep === 2 ? t('bubbleSide2') : t('bubbleSide1');
+  if (sideStep === 0) {
+    if (bubbles.left) bubbles.left.textContent = t('bubbleSide1');
+    if (bubbles.right) bubbles.right.textContent = t('bubbleSide2');
+  } else {
+    ['left', 'right'].forEach((z) => { if (bubbles[z]) bubbles[z].textContent = sideText; });
+  }
+
+  langButtons.forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* bỏ qua */ }
+}
 
 let mouseX = -200;
 let mouseY = -200;
@@ -213,8 +299,9 @@ function preloadAllFrames() {
     const onDone = () => {
       loadedCount++;
       const percent = Math.round((loadedCount / totalFrames) * 100);
+      loadPercent = percent;
       if (loaderText) {
-        loaderText.textContent = `Đang chuẩn bị hoạt ảnh... ${percent}%`;
+        loaderText.textContent = t('loader')(percent);
       }
 
       if (item.name === 'idle' && item.index === 0) {
@@ -258,10 +345,7 @@ function updateTouchButtons(zone) {
       sideStep = 2;
     }
 
-    const text =
-      sideStep === 1
-        ? 'Cô này xinh quá ❤️'
-        : 'Cô này cũng xinh nữa 🤤';
+    const text = sideStep === 1 ? t('bubbleSide1') : t('bubbleSide2');
 
     if (bubbles[zone]) {
       bubbles[zone].textContent = text;
@@ -425,11 +509,20 @@ touchButtons.forEach((btn) => {
   });
 });
 
+// Nút chuyển ngôn ngữ EN / VI
+langButtons.forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    applyLanguage(btn.dataset.lang);
+  });
+});
+
 window.addEventListener('resize', resizeCanvas);
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(fitBrandTypography);
 }
 
+applyLanguage(currentLang);
 resizeCanvas();
 preloadAllFrames();
 requestAnimationFrame(animate);

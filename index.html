@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nhật Nguyễn — Multimedia Designer & Creative Team Leader</title>
-  <meta name="description" content="Portfolio tương tác của Nguyễn Ngô Hoàng Nhật - Multimedia Designer & Creative Team Leader." />
+  <meta name="description" content="Interactive portfolio of Nguyễn Ngô Hoàng Nhật — Multimedia Designer &amp; Creative Team Leader." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
   <!-- Đốm sáng con trỏ chuột màu xanh sage -->
@@ -17,15 +17,21 @@
   <!-- Toàn bộ Landing Page gọn sạch trong 1 màn hình full-page -->
   <main id="hero" class="hero-fullscreen">
     <!-- Canvas nhân vật phủ full màn hình -->
-    <canvas id="characterCanvas" class="character-canvas" aria-label="Nhân vật 3D tương tác theo con trỏ chuột"></canvas>
+    <canvas id="characterCanvas" class="character-canvas" data-i18n-aria="canvasLabel" aria-label="Interactive 3D character that follows your cursor"></canvas>
 
     <!-- Lớp phủ nhẹ ở góc dưới phải để làm sạch hoàn toàn dấu mờ AI -->
     <div class="corner-clean-mask" aria-hidden="true"></div>
 
+    <!-- Chuyển đổi ngôn ngữ (mặc định tiếng Anh) -->
+    <div class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
+      <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" class="lang-btn" data-lang="vi" aria-pressed="false">VI</button>
+    </div>
+
     <!-- Thanh báo tải ảnh lần đầu -->
     <div id="loaderBadge" class="loader-badge">
       <span class="loader-spinner"></span>
-      <span id="loaderText">Đang chuẩn bị hoạt ảnh... 0%</span>
+      <span id="loaderText">Preparing animation... 0%</span>
     </div>
 
     <!-- Khối tiêu đề góc trên bên trái -->
@@ -37,38 +43,34 @@
 
     <!-- Bong bóng thoại tương tác khi di chuột -->
     <div id="bubbleLeft" class="speech-bubble bubble-left">
-      Cô này xinh quá ❤️
+      She's so pretty ❤️
     </div>
 
     <div id="bubbleRight" class="speech-bubble bubble-right">
-      Cô này cũng xinh nữa 🤤
+      This one's pretty too 🤤
     </div>
 
-    <div id="bubbleCenter" class="speech-bubble bubble-center">
-      Ui ! xin lỗi nhé nãy giờ mình tập trung làm quá 😂
-
+    <div id="bubbleCenter" class="speech-bubble bubble-center" data-i18n="bubbleCenter">
+      Oops! Sorry, I was so focused on my work 😂
     </div>
 
     <!-- Cụm nút CTA cố định phía dưới -->
     <div class="bottom-controls">
       <!-- Nút chạm phụ dành riêng cho thiết bị di động -->
-      <div class="touch-controls" aria-label="Thử tương tác trên điện thoại">
-        <button type="button" class="touch-btn" data-zone="left">← Nhìn trái</button>
-        <button type="button" class="touch-btn" data-zone="center">👋 Chào bạn</button>
-        <button type="button" class="touch-btn" data-zone="right">Nhìn phải →</button>
+      <div class="touch-controls" data-i18n-aria="touchLabel" aria-label="Try the interaction on your phone">
+        <button type="button" class="touch-btn" data-zone="left" data-i18n="touchLeft">← Look left</button>
+        <button type="button" class="touch-btn" data-zone="center" data-i18n="touchCenter">👋 Say hi</button>
+        <button type="button" class="touch-btn" data-zone="right" data-i18n="touchRight">Look right →</button>
       </div>
 
       <div class="hero-actions">
-        <a href="https://nnhoangnhat.myportfolio.com" target="_blank" rel="noopener" class="btn-primary">
-          Khám phá Portfolio ↗
-        </a>
-        <a href="https://nnhoangnhat.github.io/CV-2/" target="_blank" rel="noopener" class="btn-secondary">
-          Mở trang CV ↗
+        <a href="https://nnhoangnhat.myportfolio.com" target="_blank" rel="noopener" class="btn-primary" data-i18n="ctaPortfolio">
+          Explore Portfolio ↗
         </a>
       </div>
     </div>
   </main>
 
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
 </body>
 </html>
